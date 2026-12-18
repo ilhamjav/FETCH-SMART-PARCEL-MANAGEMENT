@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FETCH | Parcel Dashboard</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f6fa;
+    color: #253047;
+}
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 270px;
+    background: #202b43;
+    color: white;
+    padding: 30px 20px;
+    flex-shrink: 0;
+}
+
+.brand {
+    font-size: 32px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.tagline {
+    font-size: 11px;
+    margin-top: 5px;
+    color: #c4cddd;
+}
+
+.nav-label {
+    margin-top: 45px;
+    margin-bottom: 18px;
+    font-size: 12px;
+    color: #aebbd0;
+}
+
+.nav-item {
+    padding: 14px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    color: #e4eaf3;
+}
+
+.nav-item:hover,
+.nav-item.active {
+    background: #435878;
+}
+
+.nav-item span {
+    margin-left: 8px;
+}
+
+.sidebar-note {
+    margin-top: 50px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #c4cddd;
+}
+
+main {
+    flex: 1;
+    padding: 35px;
+    min-width: 0;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+h1 {
+    margin: 0;
+    font-size: 30px;
+}
+
+.subtitle {
+    margin-top: 8px;
+    color: #8791a3;
+    font-size: 14px;
+}
+
+.topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.role {
+    background: white;
+    padding: 12px 18px;
+    border-radius: 10px;
+    color: #344361;
+    font-size: 13px;
+}
+
+.logout-btn {
+    display: inline-block;
+    background: #405c85;
+    color: white;
+    text-decoration: none;
+    padding: 12px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.logout-btn:hover {
+    background: #2e4568;
+}
+
+.welcome {
+    background: linear-gradient(110deg, #637da6, #344361);
+    color: white;
+    padding: 25px;
+    border-radius: 15px;
+    margin-bottom: 25px;
+}
+
+.welcome h2 {
+    margin: 0 0 10px;
+}
+
+.welcome p {
+    margin: 0;
+    font-size: 14px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.stat {
+    background: white;
+    padding: 23px;
+    border-radius: 12px;
+    border-top: 4px solid #7894bd;
+}
+
+.stat-pending {
+    border-top-color: #e4a36a;
+}
+
+.stat-collected {
+    border-top-color: #55a986;
+}
+
+.stat-name {
+    color: #8a93a4;
+    font-size: 13px;
+}
+
+.stat-number {
+    font-size: 30px;
+    font-weight: bold;
+    margin-top: 12px;
+}
+
+.panel,
+.user-panel {
+    background: white;
+    padding: 25px;
+    border-radius: 13px;
+    margin-bottom: 20px;
+    overflow-x: auto;
+}
+
+.panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.panel-head h2 {
+    margin: 0;
+    font-size: 21px;
+}
+
+.primary {
+    background: #405c85;
+    color: white;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.primary:hover {
+    background: #2e4568;
+}
+
+.search {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #e1e5ed;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    outline: none;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+th {
+    text-align: left;
+    font-size: 11px;
+    color: #8a93a4;
+    padding: 15px 10px;
+    border-bottom: 1px solid #edf0f5;
+}
+
+td {
+    padding: 17px 10px;
+    font-size: 13px;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.status {
+    padding: 6px 10px;
+    border-radius: 15px;
+    font-size: 11px;
+}
+
+.pending {
+    background: #fff0df;
+    color: #b87935;
+}
+
+.collected {
+    background: #e2f4eb;
+    color: #188052;
+}
+
+.small-btn {
+    background: #edf1f8;
+    border: none;
+    padding: 8px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    color: #405c85;
+}
+
+.empty {
+    text-align: center;
+    padding: 30px;
+    color: #8993a4;
+}
+
+.footer {
+    margin-top: 22px;
+    color: #9ba3b0;
+    font-size: 12px;
+}
+
+/* USER MANAGEMENT */
+
+.user-panel {
+    margin-top: 20px;
+}
+
+.user-form {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(150px, 1fr)) auto;
+    gap: 12px;
+    align-items: end;
+    margin: 20px 0 25px;
+}
+
+.user-form label {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 7px;
+    color: #596579;
+}
+
+.user-form input,
+.user-form select {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #dce2eb;
+    border-radius: 7px;
+}
+
+.user-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 400px;
+}
+
+.user-table th,
+.user-table td {
+    text-align: left;
+    padding: 13px 10px;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.delete-user-btn {
+    border: none;
+    background: #fce8e8;
+    color: #b42318;
+    padding: 8px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.user-message {
+    margin: 10px 0;
+    font-size: 13px;
+}
+
+/* MODAL */
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+    z-index: 10;
+}
+
+.modal.show {
+    display: flex;
+}
+
+.modal-box {
+    background: white;
+    width: 100%;
+    max-width: 430px;
+    padding: 28px;
+    border-radius: 13px;
+}
+
+.modal-box h2 {
+    margin-top: 0;
+}
+
+.modal-box label {
+    display: block;
+    margin: 16px 0 7px;
+    font-size: 13px;
+}
+
+.modal-box input,
+.modal-box select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #dce1e9;
+    border-radius: 7px;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.cancel {
+    padding: 12px 18px;
+    border: none;
+    border-radius: 7px;
+    background: #edf0f5;
+    cursor: pointer;
+}
+
+@media (max-width: 800px) {
+    .user-form {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 750px) {
+    .layout {
+        display: block;
+    }
+
+    .sidebar {
+        width: 100%;
+        padding: 20px;
+    }
+
+    .nav-label {
+        margin-top: 20px;
+    }
+
+    .sidebar-note {
+        margin-top: 20px;
+    }
+
+    main {
+        padding: 20px;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+
+<aside class="sidebar">
+
+<div class="brand">FETCH</div>
+<div class="tagline">SMART PARCEL MANAGEMENT</div>
+
+<div class="nav-label">MAIN MENU</div>
+
+<div class="nav-item active"
+onclick="showView('dashboard',this)">
+▦ <span>Dashboard</span>
+</div>
+
+<div class="nav-item"
+onclick="showView('all',this)">
+▣ <span>All parcels</span>
+</div>
+
+<div class="nav-item"
+onclick="showView('collection',this)">
+◷ <span>Collection</span>
+</div>
+
+{% if session.get('role') == 'Admin' %}
+<div class="nav-item"
+onclick="showView('users',this)">
+♙ <span>Manage Users</span>
+</div>
+{% endif %}
+
+<div class="sidebar-note">
+A simpler way to receive, track and collect apartment deliveries.
+</div>
+
+</aside>
+
+<!-- MAIN CONTENT -->
+
+<main>
+
+<div class="topbar">
+
+<div>
+<h1 id="pageTitle">Parcel Dashboard</h1>
+
+<div class="subtitle" id="pageSubtitle">
+Welcome back! Here's your apartment parcel overview.
+</div>
+</div>
+
+<div class="topbar-actions">
+
+<div class="role">
+● {{ session.get('role', 'User') }} ·
+{{ session.get('username', '') }}
+</div>
+
+<a class="logout-btn" href="/logout">Logout</a>
+
+</div>
+</div>
+
+<section class="welcome" id="welcomeSection">
+<h2>Good evening! Welcome to FETCH.</h2>
+<p>Keep every delivery organised. Register new parcels and help residents collect them safely.</p>
+</section>
+
+<section class="stats" id="statsSection">
+
+<div class="stat">
+<div class="stat-name">Total parcels</div>
+<div class="stat-number" id="totalCount">0</div>
+</div>
+
+<div class="stat stat-pending">
+<div class="stat-name">Waiting for collection</div>
+<div class="stat-number" id="pendingCount">0</div>
+</div>
+
+<div class="stat stat-collected">
+<div class="stat-name">Collected parcels</div>
+<div class="stat-number" id="collectedCount">0</div>
+</div>
+
+</section>
+
+<!-- PARCEL PANEL -->
+
+<section class="panel" id="parcelPanel">
+
+<div class="panel-head">
+<h2 id="tableTitle">Recent parcels</h2>
+
+<button class="primary" onclick="openForm()">
++ Add parcel
+</button>
+</div>
+
+<input
+class="search"
+id="searchBox"
+type="text"
+placeholder="Search by resident, parcel ID or apartment..."
+oninput="renderParcels()"
+>
+
+<table>
+<thead>
+<tr>
+<th>PARCEL ID</th>
+<th>RESIDENT</th>
+<th>APARTMENT</th>
+<th>ARRIVED</th>
+<th>STATUS</th>
+<th>ACTION</th>
+</tr>
+</thead>
+
+<tbody id="parcelRows"></tbody>
+</table>
+
+<div class="footer">
+FETCH student project demo · Sample data
+</div>
+
+</section>
+
+<!-- ADMIN USER MANAGEMENT -->
+
+{% if session.get('role') == 'Admin' %}
+
+<section class="user-panel"
+id="userManagementPanel"
+style="display:none;">
+
+<h2>Manage User Accounts</h2>
+
+<p class="subtitle">
+Create and manage Admin and Security accounts.
+</p>
+
+<form id="userForm" class="user-form">
+
+<div>
+<label for="newUsername">Username</label>
+<input id="newUsername"
+type="text"
+placeholder="Enter username"
+required>
+</div>
+
+<div>
+<label for="newPassword">Password</label>
+<input id="newPassword"
+type="password"
+placeholder="At least 6 characters"
+minlength="6"
+required>
+</div>
+
+<div>
+<label for="newRole">Role</label>
+<select id="newRole">
+<option value="Security">Security</option>
+<option value="Admin">Admin</option>
+</select>
+</div>
+
+<button type="submit" class="primary">
+Create account
+</button>
+
+</form>
+
+<p id="userMessage" class="user-message"></p>
+
+<h3>Registered users</h3>
+
+<table class="user-table">
+
+<thead>
+<tr>
+<th>USERNAME</th>
+<th>ROLE</th>
+<th>ACTION</th>
+</tr>
+</thead>
+
+<tbody id="userRows">
+<tr>
+<td colspan="3">Loading users...</td>
+</tr>
+</tbody>
+
+</table>
+
+</section>
+
+{% endif %}
+
+</main>
+</div>
+
+<!-- ADD PARCEL MODAL -->
+
+<div class="modal" id="parcelModal">
+
+<div class="modal-box">
+
+<h2>Add a new parcel</h2>
+
+<form id="parcelForm">
+
+<label for="resident">Resident name</label>
+
+<input id="resident"
+type="text"
+placeholder="e.g. Aisha Khan"
+required>
+
+<label for="apartment">Apartment / flat number</label>
+
+<input id="apartment"
+type="text"
+placeholder="e.g. B-204"
+required>
+
+<label for="courier">Delivery company</label>
+
+<select id="courier">
+<option>Amazon</option>
+<option>Flipkart</option>
+<option>Blue Dart</option>
+<option>Other</option>
+</select>
+
+<div class="form-actions">
+
+<button type="button"
+class="cancel"
+onclick="closeForm()">
+Cancel
+</button>
+
+<button type="submit" class="primary">
+Save parcel
+</button>
+
+</div>
+
+</form>
+</div>
+</div>
+
+<script>
+
+let parcels = [];
+let currentView = "dashboard";
+
+const currentRole = {{ session.get('role', '')|tojson }};
+const currentUsername = {{ session.get('username', '')|tojson }};
+
+async function apiRequest(url, options = {}) {
+
+    const response = await fetch(url, {
+        headers: {
+            "Content-Type": "application/json"
+        },
+        ...options
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.error || "Something went wrong.");
+    }
+
+    return data;
+}
+
+
+// LOAD PARCELS
+
+async function loadParcels() {
+
+    try {
+
+        parcels = await apiRequest("/api/parcels");
+
+        renderParcels();
+
+    } catch (error) {
+
+        alert("Could not load parcels: " + error.message);
+
+    }
+}
+
+
+// CHANGE DASHBOARD VIEW
+
+function showView(view, element) {
+
+    if (view === "users" && currentRole !== "Admin") {
+        return;
+    }
+
+    currentView = view;
+
+    document.querySelectorAll(".nav-item")
+        .forEach(item => item.classList.remove("active"));
+
+    if (element) {
+        element.classList.add("active");
+    }
+
+    const title = document.getElementById("pageTitle");
+    const subtitle = document.getElementById("pageSubtitle");
+    const tableTitle = document.getElementById("tableTitle");
+    const welcome = document.getElementById("welcomeSection");
+    const stats = document.getElementById("statsSection");
+    const parcelPanel = document.getElementById("parcelPanel");
+    const userPanel = document.getElementById("userManagementPanel");
+
+    if (view === "users") {
+
+        if (!userPanel) return;
+
+        title.textContent = "Manage Users";
+        subtitle.textContent = "Create and manage FETCH user accounts.";
+
+        welcome.style.display = "none";
+        stats.style.display = "none";
+        parcelPanel.style.display = "none";
+        userPanel.style.display = "block";
+
+        loadUsers();
+
+        return;
+    }
+
+    if (userPanel) {
+        userPanel.style.display = "none";
+    }
+
+    parcelPanel.style.display = "block";
+
+    if (view === "dashboard") {
+
+        title.textContent = "Parcel Dashboard";
+        subtitle.textContent = "Welcome back! Here's your apartment parcel overview.";
+
+        tableTitle.textContent = "Recent parcels";
+
+        welcome.style.display = "block";
+        stats.style.display = "grid";
+
+    } else if (view === "all") {
+
+        title.textContent = "All Parcels";
+        subtitle.textContent = "View and manage all registered parcels.";
+
+        tableTitle.textContent = "All parcels";
+
+        welcome.style.display = "none";
+        stats.style.display = "grid";
+
+    } else {
+
+        title.textContent = "Collection";
+        subtitle.textContent = "Parcels waiting to be collected by residents.";
+
+        tableTitle.textContent = "Pending collections";
+
+        welcome.style.display = "none";
+        stats.style.display = "none";
+    }
+
+    document.getElementById("searchBox").value = "";
+
+    renderParcels();
+}
+
+
+// DISPLAY PARCELS
+
+function renderParcels() {
+
+    const searchText =
+        document.getElementById("searchBox").value.toLowerCase();
+
+    const rows = document.getElementById("parcelRows");
+
+    rows.innerHTML = "";
+
+    const filtered = parcels.filter(p => {
+
+        const matchesSearch =
+            p.id.toLowerCase().includes(searchText) ||
+            p.resident.toLowerCase().includes(searchText) ||
+            p.apartment.toLowerCase().includes(searchText);
+
+        const matchesView =
+            currentView !== "collection" ||
+            p.status === "Pending";
+
+        return matchesSearch && matchesView;
+
+    });
+
+    if (filtered.length === 0) {
+
+        rows.innerHTML =
+            '<tr><td colspan="6" class="empty">No matching parcels found.</td></tr>';
+
+    }
+
+    filtered.forEach(p => {
+
+        const row = document.createElement("tr");
+
+        const statusClass =
+            p.status === "Pending" ? "pending" : "collected";
+
+        const action = (p.status === "Pending"
+            ? `<button class="small-btn"
+                onclick="markCollected('${p.id}')">
+                Mark collected
+               </button>`
+            : '<span style="color:#188052">Completed ✓</span>') +
+
+            `<button class="small-btn"
+                onclick="window.open('/api/parcels/${encodeURIComponent(p.id)}/qr', '_blank')">
+                Show QR
+             </button>`;
+
+        row.innerHTML =
+            `<td><strong>${p.id}</strong></td>` +
+            `<td>${p.resident}</td>` +
+            `<td>${p.apartment}</td>` +
+            `<td>${p.date}</td>` +
+            `<td><span class="status ${statusClass}">${p.status}</span></td>` +
+            `<td>${action}</td>`;
+
+        rows.appendChild(row);
+
+    });
+
+    document.getElementById("totalCount").textContent =
+        parcels.length;
+
+    document.getElementById("pendingCount").textContent =
+        parcels.filter(p => p.status === "Pending").length;
+
+    document.getElementById("collectedCount").textContent =
+        parcels.filter(p => p.status === "Collected").length;
+
+}
+
+// OPEN AND CLOSE ADD PARCEL FORM
+
+function openForm() {
+
+    document.getElementById("parcelModal")
+        .classList.add("show");
+
+}
+
+function closeForm() {
+
+    document.getElementById("parcelModal")
+        .classList.remove("show");
+
+}
+
+
+// SAVE NEW PARCEL
+
+document.getElementById("parcelForm")
+.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const newParcel = {
+
+        resident:
+            document.getElementById("resident").value.trim(),
+
+        apartment:
+            document.getElementById("apartment").value.trim(),
+
+        courier:
+            document.getElementById("courier").value
+
+    };
+
+    try {
+
+        await apiRequest("/api/parcels", {
+
+            method: "POST",
+
+            body: JSON.stringify(newParcel)
+
+        });
+
+        this.reset();
+
+        closeForm();
+
+        await loadParcels();
+
+    } catch (error) {
+
+        alert("Could not save parcel: " + error.message);
+
+    }
+
+});
+
+
+// MARK PARCEL COLLECTED
+
+async function markCollected(id) {
+
+    try {
+
+        await apiRequest(
+            `/api/parcels/${encodeURIComponent(id)}`,
+            {
+                method: "PATCH",
+                body: JSON.stringify({
+                    status: "Collected"
+                })
+            }
+        );
+
+        await loadParcels();
+
+    } catch (error) {
+
+        alert("Could not update parcel: " + error.message);
+
+    }
+
+}
+
+
+// LOAD USERS - ADMIN ONLY
+
+async function loadUsers() {
+
+    const rows = document.getElementById("userRows");
+
+    if (!rows) return;
+
+    try {
+
+        const users = await apiRequest("/api/users");
+
+        rows.innerHTML = "";
+
+        if (users.length === 0) {
+
+            rows.innerHTML =
+                '<tr><td colspan="3">No users found.</td></tr>';
+
+            return;
+
+        }
+
+        users.forEach(user => {
+
+            const row = document.createElement("tr");
+
+            const usernameCell = document.createElement("td");
+            const roleCell = document.createElement("td");
+            const actionCell = document.createElement("td");
+
+            usernameCell.textContent = user.username;
+            roleCell.textContent = user.role;
+
+            if (user.username === currentUsername) {
+
+                actionCell.textContent = "Current account";
+
+            } else {
+
+                const button = document.createElement("button");
+
+                button.className = "delete-user-btn";
+                button.textContent = "Delete";
+
+                button.addEventListener("click", () => {
+                    deleteUser(user.id, user.username);
+                });
+
+                actionCell.appendChild(button);
+
+            }
+
+            row.append(
+                usernameCell,
+                roleCell,
+                actionCell
+            );
+
+            rows.appendChild(row);
+
+        });
+
+    } catch (error) {
+
+        rows.innerHTML =
+            '<tr><td colspan="3">Could not load users: ' +
+            error.message +
+            '</td></tr>';
+
+    }
+
+}
+
+
+// DELETE USER
+
+async function deleteUser(userId, username) {
+
+    if (!confirm(`Delete the account for ${username}?`)) {
+        return;
+    }
+
+    try {
+
+        const result = await apiRequest(
+            `/api/users/${userId}`,
+            {
+                method: "DELETE"
+            }
+        );
+
+        document.getElementById("userMessage").textContent =
+            result.message;
+
+        document.getElementById("userMessage").style.color =
+            "#188052";
+
+        await loadUsers();
+
+    } catch (error) {
+
+        document.getElementById("userMessage").textContent =
+            error.message;
+
+        document.getElementById("userMessage").style.color =
+            "#b42318";
+
+    }
+
+}
+
+
+// CREATE NEW USER
+
+const userForm = document.getElementById("userForm");
+
+if (userForm) {
+
+    userForm.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const userData = {
+
+            username:
+                document.getElementById("newUsername").value.trim(),
+
+            password:
+                document.getElementById("newPassword").value,
+
+            role:
+                document.getElementById("newRole").value
+
+        };
+
+        try {
+
+            const result = await apiRequest("/api/users", {
+
+                method: "POST",
+
+                body: JSON.stringify(userData)
+
+            });
+
+            document.getElementById("userMessage").textContent =
+                result.message;
+
+            document.getElementById("userMessage").style.color =
+                "#188052";
+
+            this.reset();
+
+            await loadUsers();
+
+        } catch (error) {
+
+            document.getElementById("userMessage").textContent =
+                error.message;
+
+            document.getElementById("userMessage").style.color =
+                "#b42318";
+
+        }
+
+    });
+
+}
+
+
+// START APPLICATION
+
+loadParcels();
+
+</script>
+
+
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+<script>
+
+
+let qrScanner = null;
+let scannedParcelId = null;
+
+async function startQRScanner() {
+
+    document.getElementById("qrScannerSection").style.display = "block";
+    document.getElementById("qrScanResult").style.display = "none";
+
+    if (!qrScanner) {
+        qrScanner = new Html5Qrcode("qr-reader");
+    }
+
+    try {
+
+        await qrScanner.start(
+            { facingMode: "environment" },
+            { fps: 10, qrbox: 250 },
+
+            async (decodedText) => {
+
+                await stopQRScanner();
+
+                try {
+
+                    const response = await fetch("/api/parcels", {
+                        credentials: "same-origin"
+                    });
+
+                    const parcels = await response.json();
+
+                    if (!response.ok) {
+                        alert("Could not load parcel details.");
+                        return;
+                    }
+
+                    const parcel = parcels.find(
+                        p => p.id === decodedText
+                    );
+
+                    if (!parcel) {
+                        alert("Parcel not found: " + decodedText);
+                        return;
+                    }
+
+                    scannedParcelId = parcel.id;
+
+                    document.getElementById("scannedParcelInfo").innerHTML =
+                        "<strong>Parcel ID:</strong> " + parcel.id + "<br>" +
+                        "<strong>Resident:</strong> " + parcel.resident + "<br>" +
+                        "<strong>Apartment:</strong> " + parcel.apartment + "<br>" +
+                        "<strong>Status:</strong> " + parcel.status;
+
+                    document.getElementById("qrScanResult").style.display = "block";
+
+                    document.getElementById("confirmCollectionBtn").onclick =
+                        confirmParcelCollection;
+
+                } catch (error) {
+                    alert("Unable to retrieve parcel information.");
+                }
+
+            },
+
+            () => {}
+
+        );
+
+    } catch (error) {
+        alert("Camera could not start. Please allow camera permission.");
+    }
+}
+
+async function confirmParcelCollection() {
+
+    if (!scannedParcelId) return;
+
+    try {
+
+        const response = await fetch(
+            `/api/parcels/${encodeURIComponent(scannedParcelId)}`,
+            {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                credentials: "same-origin",
+                body: JSON.stringify({
+                    status: "Collected"
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            alert(result.error || "Collection update failed.");
+            return;
+        }
+
+        alert("Parcel successfully marked as Collected!");
+
+        window.location.reload();
+
+    } catch (error) {
+        alert("Unable to update parcel status.");
+    }
+}
+
+async function stopQRScanner() {
+
+    if (qrScanner && qrScanner.isScanning) {
+        await qrScanner.stop();
+    }
+
+    document.getElementById("qrScannerSection").style.display = "none";
+}
+
+
+</script>
+<button class="small-btn" onclick="startQRScanner()">
+    📷 Scan Parcel QR
+</button>
+
+<div id="qrScannerSection" style="display:none; margin:20px 0;">
+    <h3>Scan Parcel QR Code</h3>
+
+    <div id="qr-reader" style="width:300px; max-width:100%;"></div>
+    <div id="qrScanResult"
+     style="display:none; padding:15px; margin-top:15px; border:1px solid #ccc; border-radius:10px;">
+
+    <h3>Parcel Details</h3>
+
+    <p id="scannedParcelInfo"></p>
+
+    <button id="confirmCollectionBtn"
+            class="small-btn">
+        Confirm Collection
+    </button>
+
+</div>
+
+    <button class="small-btn" onclick="stopQRScanner()">
+        Close Scanner
+    </button>
+</div>
+</body>
+</html>
