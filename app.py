@@ -346,8 +346,7 @@ def delete_user(user_id):
     finally:
         conn.close()
 
-
+create_database()
 if __name__ == "__main__":
-    create_database()
     print("FETCH database location:", DATABASE)
-    app.run(host="0.0.0.0", port=5000,debug=False)
+    app.run(host="0.0.0.0", port=5000, debug=False)
