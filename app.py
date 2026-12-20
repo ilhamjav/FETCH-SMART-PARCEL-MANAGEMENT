@@ -43,6 +43,49 @@ def create_database():
         )
     """)
 
+
+def create_database():
+    conn = get_connection()
+
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS parcels (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            parcel_id TEXT UNIQUE,
+            resident TEXT NOT NULL,
+            apartment TEXT NOT NULL,
+            courier TEXT NOT NULL,
+            arrival TEXT NOT NULL,
+            status TEXT NOT NULL,
+            collection_date TEXT,
+            collection_time TEXT
+        )
+    """)
+
+    # Add new columns to existing databases safely
+    columns = [
+        row["name"]
+        for row in conn.execute("PRAGMA table_info(parcels)").fetchall()
+    ]
+
+    if "collection_date" not in columns:
+        conn.execute(
+            "ALTER TABLE parcels ADD COLUMN collection_date TEXT"
+        )
+
+    if "collection_time" not in columns:
+        conn.execute(
+            "ALTER TABLE parcels ADD COLUMN collection_time TEXT"
+        )
+
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT UNIQUE NOT NULL,
+            password TEXT NOT NULL,
+            role TEXT NOT NULL
+        )
+    """)
+
     demo_users = []
 
     admin_password = os.environ.get("FETCH_ADMIN_PASSWORD")
@@ -125,7 +168,9 @@ def parcel_to_dict(row):
         "apartment": row["apartment"],
         "courier": row["courier"],
         "date": row["arrival"],
-        "status": row["status"]
+        "status": row["status"],
+        "collection_date": row["collection_date"],
+        "collection_time": row["collection_time"]
     }
 
 
@@ -179,17 +224,25 @@ def get_parcels():
 @api_login_required
 def add_parcel():
     data = request.get_json(silent=True) or {}
+
     resident = str(data.get("resident", "")).strip()
     apartment = str(data.get("apartment", "")).strip()
     courier = str(data.get("courier", "Other")).strip()
+    collection_date = str(data.get("collection_date", "")).strip()
+    collection_time = str(data.get("collection_time", "")).strip()
 
     if not resident or not apartment or not courier:
         return jsonify({"error": "Please fill in all parcel details."}), 400
 
+    if not collection_date or not collection_time:
+        return jsonify({"error": "Please select collection date and time."}), 400
+
     conn = get_connection()
+
     try:
         rows = conn.execute("SELECT parcel_id FROM parcels").fetchall()
         numbers = []
+
         for row in rows:
             try:
                 numbers.append(int(row["parcel_id"].split("-")[-1]))
@@ -197,16 +250,69 @@ def add_parcel():
                 pass
 
         new_id = f"FET-{max(numbers, default=1000) + 1}"
+
         conn.execute("""
             INSERT INTO parcels
-            (parcel_id, resident, apartment, courier, arrival, status)
-            VALUES (?, ?, ?, ?, ?, ?)
-        """, (new_id, resident, apartment, courier, "Today", "Pending"))
+            (parcel_id, resident, apartment, courier, arrival, status,
+             collection_date, collection_time)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """, (
+            new_id,
+            resident,
+            apartment,
+            courier,
+            "Today",
+            "Pending",
+            collection_date,
+            collection_time
+        ))
+
         conn.commit()
-        return jsonify({"message": "Parcel saved successfully.", "id": new_id}), 201
+
+        return jsonify({
+            "message": "Parcel saved successfully.",
+            "id": new_id
+        }), 201
+
     except sqlite3.Error as error:
         conn.rollback()
         return jsonify({"error": str(error)}), 500
+
+    finally:
+        conn.close()
+
+@app.route("/api/parcels/<parcel_id>/collection-details", methods=["PUT"])
+@api_login_required
+def update_collection_details(parcel_id):
+
+    data = request.get_json(silent=True) or {}
+
+    collection_date = str(data.get("collection_date", "")).strip()
+    collection_time = str(data.get("collection_time", "")).strip()
+
+    if not collection_date or not collection_time:
+        return jsonify({"error": "Please enter both date and time."}), 400
+
+    conn = get_connection()
+
+    try:
+        result = conn.execute("""
+            UPDATE parcels
+            SET collection_date = ?, collection_time = ?
+            WHERE parcel_id = ?
+        """, (collection_date, collection_time, parcel_id))
+
+        if result.rowcount == 0:
+            return jsonify({"error": "Parcel not found."}), 404
+
+        conn.commit()
+
+        return jsonify({"message": "Collection details updated successfully."})
+
+    except sqlite3.Error as error:
+        conn.rollback()
+        return jsonify({"error": str(error)}), 500
+
     finally:
         conn.close()
 

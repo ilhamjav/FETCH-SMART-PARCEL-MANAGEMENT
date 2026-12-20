@@ -673,6 +673,20 @@ required>
 <option>Other</option>
 </select>
 
+<label for="collectionDate">Collection Date</label>
+<input
+    type="date"
+    id="collectionDate"
+    required
+>
+
+<label for="collectionTime">Collection Time</label>
+<input
+    type="time"
+    id="collectionTime"
+    required
+>
+
 <div class="form-actions">
 
 <button type="button"
@@ -696,7 +710,7 @@ Save parcel
 let parcels = [];
 let currentView = "dashboard";
 
-const currentRole = {{ session.get('role', '')|tojson }};
+const currentRole = {{session.get('role', '')|tojson }};
 const currentUsername = {{ session.get('username', '')|tojson }};
 
 async function apiRequest(url, options = {}) {
@@ -848,10 +862,8 @@ function renderParcels() {
     });
 
     if (filtered.length === 0) {
-
         rows.innerHTML =
             '<tr><td colspan="6" class="empty">No matching parcels found.</td></tr>';
-
     }
 
     filtered.forEach(p => {
@@ -871,13 +883,22 @@ function renderParcels() {
             `<button class="small-btn"
                 onclick="window.open('/api/parcels/${encodeURIComponent(p.id)}/qr', '_blank')">
                 Show QR
+             </button>` +
+
+            `<button class="small-btn"
+                onclick="editCollectionDetails('${p.id}')">
+                Edit Date & Time
              </button>`;
 
         row.innerHTML =
             `<td><strong>${p.id}</strong></td>` +
             `<td>${p.resident}</td>` +
             `<td>${p.apartment}</td>` +
-            `<td>${p.date}</td>` +
+            `<td>${p.date}<br>
+            <small style="color:#555;">
+            📅 Collection: ${p.collection_date || "Not set"}<br>
+            🕒 Time: ${p.collection_time || "Not set"}
+            </small></td>` +
             `<td><span class="status ${statusClass}">${p.status}</span></td>` +
             `<td>${action}</td>`;
 
@@ -895,6 +916,41 @@ function renderParcels() {
         parcels.filter(p => p.status === "Collected").length;
 
 }
+
+async function editCollectionDetails(parcelId) {
+
+    const newDate = prompt("Enter collection date (YYYY-MM-DD):");
+
+    if (!newDate) return;
+
+    const newTime = prompt("Enter collection time (e.g. 05:30 PM):");
+
+    if (!newTime) return;
+
+    try {
+
+        await apiRequest(
+            `/api/parcels/${encodeURIComponent(parcelId)}/collection-details`,
+            {
+                method: "PUT",
+                body: JSON.stringify({
+                    collection_date: newDate,
+                    collection_time: newTime
+                })
+            }
+        );
+
+        alert("Collection date and time updated successfully!");
+
+        await loadParcels();
+
+    } catch (error) {
+
+        alert("Could not update details: " + error.message);
+
+    }
+}
+
 
 // OPEN AND CLOSE ADD PARCEL FORM
 
@@ -920,18 +976,24 @@ document.getElementById("parcelForm")
 
     event.preventDefault();
 
-    const newParcel = {
+   const newParcel = {
 
-        resident:
-            document.getElementById("resident").value.trim(),
+    resident:
+        document.getElementById("resident").value.trim(),
 
-        apartment:
-            document.getElementById("apartment").value.trim(),
+    apartment:
+        document.getElementById("apartment").value.trim(),
 
-        courier:
-            document.getElementById("courier").value
+    courier:
+        document.getElementById("courier").value,
 
-    };
+    collection_date:
+        document.getElementById("collectionDate").value,
+
+    collection_time:
+        document.getElementById("collectionTime").value
+
+};
 
     try {
 
