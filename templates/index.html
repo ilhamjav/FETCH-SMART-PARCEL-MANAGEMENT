@@ -526,8 +526,13 @@ Welcome back! Here's your apartment parcel overview.
 <h2 id="tableTitle">Recent parcels</h2>
 
 <button class="primary" onclick="openForm()">
-+ Add parcel
+    + Add parcel
 </button>
+
+<button class="small-btn" onclick="startQRScanner()">
+    📷 Scan Parcel QR
+</button>
+
 </div>
 
 <input
@@ -1282,9 +1287,6 @@ async function stopQRScanner() {
 
 
 </script>
-<button class="small-btn" onclick="startQRScanner()">
-    📷 Scan Parcel QR
-</button>
 
 <div id="qrScannerSection" style="display:none; margin:20px 0;">
     <h3>Scan Parcel QR Code</h3>
@@ -1304,9 +1306,7 @@ async function stopQRScanner() {
 
 </div>
 
-    <button class="small-btn" onclick="stopQRScanner()">
-        Close Scanner
-    </button>
+
 </div>
 </body>
 </html>
